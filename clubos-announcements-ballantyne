@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClubOS · Announcements · Ballantyne Country Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:          #0B1A12;
+  --bg-mid:      #0F2018;
+  --bg-card:     #142516;
+  --green:       #4A8C5C;
+  --green-glow:  #5AA86e;
+  --gold:        #C9A84C;
+  --gold-mid:    #A88A38;
+  --gold-dim:    rgba(201,168,76,0.22);
+  --gold-faint:  rgba(201,168,76,0.07);
+  --white:       #F2EDE3;
+  --white-dim:   rgba(242,237,227,0.58);
+  --white-faint: rgba(242,237,227,0.14);
+  --sep:         rgba(201,168,76,0.15);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1000; opacity: 0.35;
+}
+
+/* Ambient light */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(74,140,92,0.07), transparent 55%),
+    radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.05), transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(74,140,92,0.04), transparent 45%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── LAYOUT ── */
+.display {
+  display: grid;
+  grid-template-rows: 88px 1fr 64px;
+  height: 1080px;
+  width: 1920px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+.hdr {
+  background: var(--bg-mid);
+  border-bottom: 1px solid var(--sep);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 52px;
+  position: relative;
+  z-index: 20;
+}
+.hdr::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-mid), var(--green-glow), var(--gold-mid), transparent);
+  opacity: 0.6;
+}
+
+.hdr-left { display: flex; align-items: center; gap: 20px; }
+.crest {
+  width: 52px; height: 52px;
+  border: 1.5px solid var(--gold-mid);
+  border-radius: 50%;
+  background: var(--gold-faint);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 700; color: var(--gold);
+}
+.cname { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: var(--white); letter-spacing: 0.5px; line-height: 1; }
+.csub  { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-top: 4px; }
+
+.hdr-center {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  text-align: center;
+}
+.hdr-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+.hdr-date  { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--white); font-weight: 500; letter-spacing: 1px; margin-top: 2px; }
+
+.hdr-right { text-align: right; border-left: 1px solid var(--sep); padding-left: 28px; }
+.clock-t { font-family: 'DM Mono', monospace; font-size: 36px; color: var(--white); letter-spacing: 2px; line-height: 1; }
+.clock-s { font-size: 12px; color: var(--white-dim); letter-spacing: 1px; margin-top: 3px; }
+
+/* ── FOOTER ── */
+.ftr {
+  background: var(--bg-mid);
+  border-top: 1px solid var(--sep);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 52px;
+  position: relative; z-index: 20;
+}
+.ftr-c { font-size: 13px; color: var(--white-dim); letter-spacing: 0.3px; }
+.pby   { font-size: 11px; color: rgba(242,237,227,0.28); letter-spacing: 1px; text-align: right; }
+.pby strong { color: var(--gold); font-weight: 600; letter-spacing: 1.5px; }
+
+/* ── SLIDE STAGE ── */
+.stage {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── DECORATIVE CORNER MARKS ── */
+.corner {
+  position: absolute;
+  width: 40px; height: 40px;
+  opacity: 0.25;
+  z-index: 5;
+}
+.corner-tl { top: 28px; left: 48px; border-top: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
+.corner-tr { top: 28px; right: 48px; border-top: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
+.corner-bl { bottom: 28px; left: 48px; border-bottom: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
+.corner-br { bottom: 28px; right: 48px; border-bottom: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
+
+/* ── SLIDE ── */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 240px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(20px) scale(0.99);
+  transition: opacity 0.85s cubic-bezier(0.22,1,0.36,1), transform 0.85s cubic-bezier(0.22,1,0.36,1);
+  z-index: 2;
+}
+.slide.active  { opacity: 1; transform: translateY(0) scale(1); }
+.slide.exiting { opacity: 0; transform: translateY(-16px) scale(0.99); }
+
+/* Shared slide elements */
+.s-rule { width: 48px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 auto 28px; }
+.s-eyebrow { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 20px; }
+.s-icon { font-size: 48px; margin-bottom: 24px; line-height: 1; }
+.s-title { font-family: 'Cormorant Garamond', serif; font-size: 80px; font-weight: 600; color: var(--white); line-height: 1.08; letter-spacing: 0.5px; margin-bottom: 24px; }
+.s-body  { font-size: 26px; color: var(--white-dim); line-height: 1.65; max-width: 1100px; }
+.s-date  { font-family: 'DM Mono', monospace; font-size: 15px; color: var(--gold); margin-top: 28px; letter-spacing: 2px; }
+.s-rule-bot { width: 48px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 32px auto 0; }
+
+/* ── WELCOME SLIDE (always-on base) ── */
+.slide-welcome .s-club {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 96px;
+  font-weight: 500;
+  color: var(--white);
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  line-height: 1;
+}
+.slide-welcome .s-sub {
+  font-size: 14px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 400;
+}
+
+/* ── BIRTHDAY SLIDE ── */
+.slide-birthday { background: radial-gradient(ellipse at 50% 50%, rgba(201,168,76,0.08), transparent 65%); }
+.slide-birthday .s-eyebrow { color: var(--gold); font-size: 12px; }
+.slide-birthday .bday-icon {
+  font-size: 52px;
+  margin-bottom: 20px;
+  filter: drop-shadow(0 0 12px rgba(201,168,76,0.4));
+}
+.slide-birthday .s-title { font-size: 72px; color: var(--gold); }
+.bday-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.bday-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px;
+  color: var(--white);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  line-height: 1.1;
+}
+.bday-wish {
+  font-size: 20px;
+  color: var(--white-dim);
+  margin-top: 20px;
+  letter-spacing: 1px;
+}
+.bday-rule { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 20px auto; }
+
+/* ── PROGRESS BAR ── */
+.progress-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold-mid), var(--green-glow));
+  opacity: 0.6;
+  z-index: 10;
+  transition: width 0.1s linear;
+}
+
+/* ── DOTS ── */
+.dots {
+  position: absolute;
+  bottom: 24px;
+  left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px;
+  z-index: 10;
+}
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--white-faint);
+  transition: all 0.35s ease;
+}
+.dot.active {
+  background: var(--gold);
+  width: 26px;
+  border-radius: 4px;
+}
+
+/* ── SLIDE COUNT ── */
+.slide-count {
+  position: absolute;
+  top: 20px; right: 48px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--white-faint);
+  letter-spacing: 2px;
+  z-index: 10;
+}
+
+/* ── LOADING ── */
+.ldo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); z-index: 100; transition: opacity 0.7s ease; }
+.ldo.gone { opacity: 0; pointer-events: none; }
+.ld-logo { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 600; color: var(--gold); margin-bottom: 24px; }
+.ld-bar-w { width: 280px; height: 3px; background: var(--white-faint); border-radius: 2px; overflow: hidden; }
+.ld-bar { height: 100%; background: linear-gradient(90deg, var(--gold-mid), var(--green-glow)); animation: lda 1.8s ease-in-out infinite; }
+@keyframes lda { 0%{width:0%;margin-left:0;}50%{width:70%;}100%{width:0%;margin-left:100%;} }
+.ld-txt { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--white-dim); margin-top: 16px; }
+
+/* ── PULSE DOT ── */
+@keyframes np { 0%,100%{opacity:1;}50%{opacity:0.3;} }
+</style>
+</head>
+<body>
+
+<div class="ldo" id="ldo">
+  <div class="ld-logo">ClubOS</div>
+  <div class="ld-bar-w"><div class="ld-bar"></div></div>
+  <div class="ld-txt">Loading announcements…</div>
+</div>
+
+<div class="display">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="crest">B</div>
+      <div>
+        <div class="cname">Ballantyne Country Club</div>
+        <div class="csub">Member Announcements</div>
+      </div>
+    </div>
+    <div class="hdr-center">
+      <div class="hdr-label">Club News &amp; Notices</div>
+      <div class="hdr-date" id="hdate">—</div>
+    </div>
+    <div class="hdr-right">
+      <div class="clock-t" id="clkt">12:00</div>
+      <div class="clock-s" id="clks">PM · Saturday</div>
+    </div>
+  </header>
+
+  <!-- STAGE -->
+  <div class="stage" id="stage">
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+    <div class="progress-bar" id="progressBar"></div>
+    <div id="slideContainer"></div>
+    <div class="dots" id="dots"></div>
+    <div class="slide-count" id="slideCount"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="ftr">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:6px;height:6px;border-radius:50%;background:var(--green-glow);animation:np 1.4s ease-in-out infinite;"></div>
+      <span class="ftr-c">Announcements managed by ClubOS Studio · Contact the Pro Shop for reservations and event registration</span>
+    </div>
+    <div class="pby">Powered by <strong>ClubOS</strong> &nbsp;·&nbsp; clubhousectv.com</div>
+  </footer>
+
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────
+const SB = 'https://ykfvwqewnfnibpzytspn.supabase.co';
+const SK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZnZ3cWV3bmZuaWJwenl0c3BuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4MjE2NzYsImV4cCI6MjA5MDM5NzY3Nn0.cnMztZVHDV3Hof-26aRi4NIM7wKwjzxAfoMBR3oItms';
+const CLUB_ID     = 'ballantyne-cc';
+const SLIDE_HOLD  = 10000; // ms per slide
+const ANIM_DUR    = 850;   // ms for transition
+
+let slides      = [];
+let currentIdx  = 0;
+let slideTimer  = null;
+let progressStart = null;
+
+// ── CLOCK ─────────────────────────────────────────────────
+function tick() {
+  const n  = new Date();
+  const h  = n.getHours() % 12 || 12;
+  const m  = String(n.getMinutes()).padStart(2, '0');
+  const ap = n.getHours() >= 12 ? 'PM' : 'AM';
+  document.getElementById('clkt').textContent = `${h}:${m}`;
+  document.getElementById('clks').textContent = `${ap} · ${n.toLocaleDateString('en-US', { weekday: 'long' })}`;
+  document.getElementById('hdate').textContent = n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+setInterval(tick, 1000); tick();
+
+// ── DATE UTILS ────────────────────────────────────────────
+function today() { return new Date().toISOString().split('T')[0]; }
+function fmtDate(d) {
+  if (!d) return '';
+  try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
+  catch(e) { return d; }
+}
+
+// ── BUILD SLIDES ──────────────────────────────────────────
+function buildSlides(announcements, birthdays) {
+  const result = [];
+  const t = today();
+
+  // Always include welcome slide as fallback anchor
+  result.push({ type: 'welcome' });
+
+  // Add active announcements
+  (announcements || []).forEach(a => {
+    const active = a.status === 'active' ||
+      (a.status === 'scheduled' && a.from <= t && (!a.until || a.until >= t));
+    if (active) result.push({ type: 'announcement', data: a });
+  });
+
+  // Add birthday slide only if today's date matches (auto-clear mechanism)
+  if (birthdays && birthdays.date === t && birthdays.names && birthdays.names.length > 0) {
+    result.push({ type: 'birthday', names: birthdays.names });
+  }
+
+  return result;
+}
+
+// ── RENDER SLIDE HTML ─────────────────────────────────────
+function renderSlideHTML(slide, idx) {
+  if (slide.type === 'welcome') {
+    return `<div class="slide slide-welcome" data-idx="${idx}">
+      <div class="s-rule"></div>
+      <div class="slide-welcome">
+        <div class="s-club">Ballantyne Country Club</div>
+        <div class="s-sub">Member Announcements &amp; Club News</div>
+      </div>
+      <div class="s-rule-bot"></div>
+    </div>`;
+  }
+
+  if (slide.type === 'birthday') {
+    const nameList = slide.names.map(n =>
+      `<div class="bday-name">${n}</div>`
+    ).join('<div class="bday-rule"></div>');
+
+    return `<div class="slide slide-birthday" data-idx="${idx}">
+      <div class="s-eyebrow">✦ &nbsp; Today's Birthday Members &nbsp; ✦</div>
+      <div class="bday-icon">🎂</div>
+      <div class="s-title">Happy Birthday</div>
+      <div class="bday-names">${nameList}</div>
+      <div class="bday-wish">Wishing you a wonderful day from all of us at Ballantyne</div>
+    </div>`;
+  }
+
+  if (slide.type === 'announcement') {
+    const a = slide.data;
+    const dateStr = a.from
+      ? fmtDate(a.from) + (a.until && a.until !== a.from ? ' – ' + fmtDate(a.until) : '')
+      : '';
+    return `<div class="slide" data-idx="${idx}">
+      <div class="s-rule"></div>
+      <div class="s-eyebrow">${getCategoryLabel(a.category)}</div>
+      ${a.icon ? `<div class="s-icon">${a.icon}</div>` : ''}
+      <div class="s-title">${a.title || ''}</div>
+      ${a.body ? `<div class="s-body">${a.body}</div>` : ''}
+      ${dateStr ? `<div class="s-date">${dateStr}</div>` : ''}
+      <div class="s-rule-bot"></div>
+    </div>`;
+  }
+
+  return '';
+}
+
+function getCategoryLabel(cat) {
+  const map = {
+    event: 'Club Event',
+    dining: 'Dining &amp; F&amp;B',
+    course: 'Course Notice',
+    proshop: 'Pro Shop',
+    member: 'Member News',
+    facility: 'Facility Update'
+  };
+  return map[cat] || 'Club Announcement';
+}
+
+// ── INIT STAGE ────────────────────────────────────────────
+function initStage() {
+  const container = document.getElementById('slideContainer');
+  const dotsEl    = document.getElementById('dots');
+
+  container.innerHTML = slides.map((s, i) => renderSlideHTML(s, i)).join('');
+
+  // Dots — only if more than 1 slide
+  dotsEl.innerHTML = slides.length > 1
+    ? slides.map((_, i) => `<div class="dot" id="dot-${i}"></div>`).join('')
+    : '';
+
+  showSlide(0);
+}
+
+function showSlide(idx) {
+  currentIdx = idx;
+  const allSlides = document.querySelectorAll('.slide');
+  const dotsEl    = document.querySelectorAll('.dot');
+
+  allSlides.forEach((s, i) => {
+    if (i === idx) {
+      s.classList.remove('exiting');
+      s.classList.add('active');
+    } else {
+      if (s.classList.contains('active')) {
+        s.classList.remove('active');
+        s.classList.add('exiting');
+        setTimeout(() => s.classList.remove('exiting'), ANIM_DUR);
+      }
+    }
+  });
+
+  dotsEl.forEach((d, i) => d.classList.toggle('active', i === idx));
+
+  // Update counter
+  const countEl = document.getElementById('slideCount');
+  if (slides.length > 1) {
+    countEl.textContent = `${idx + 1} / ${slides.length}`;
+  } else {
+    countEl.textContent = '';
+  }
+
+  // Progress bar animation
+  const bar = document.getElementById('progressBar');
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      bar.style.transition = `width ${SLIDE_HOLD}ms linear`;
+      bar.style.width = '100%';
+    });
+  });
+
+  // Queue next slide
+  clearTimeout(slideTimer);
+  if (slides.length > 1) {
+    slideTimer = setTimeout(() => {
+      showSlide((currentIdx + 1) % slides.length);
+    }, SLIDE_HOLD);
+  }
+}
+
+// ── LOAD DATA ─────────────────────────────────────────────
+async function loadData() {
+  let announcements = [], birthdays = null;
+
+  try {
+    const r = await fetch(
+      `${SB}/rest/v1/club_content?club_id=eq.${CLUB_ID}&select=data&limit=1`,
+      { headers: { 'apikey': SK, 'Authorization': `Bearer ${SK}` } }
+    );
+    const rows = await r.json();
+    if (rows?.[0]?.data) {
+      announcements = rows[0].data.announcements || [];
+      birthdays     = rows[0].data.birthdays || null;
+    }
+  } catch(e) {
+    console.log('Could not load ClubOS data — showing welcome state');
+  }
+
+  const newSlides = buildSlides(announcements, birthdays);
+
+  // Only re-init if slide content has changed
+  const changed = JSON.stringify(newSlides) !== JSON.stringify(slides);
+  if (changed) {
+    slides = newSlides;
+    initStage();
+  }
+
+  document.getElementById('ldo').classList.add('gone');
+}
+
+// ── INIT ──────────────────────────────────────────────────
+loadData();
+setInterval(loadData, 60000); // refresh every minute
+</script>
+</body>
+</html>
